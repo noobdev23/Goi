@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinCalc Pro - Advanced Financial Calculators</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1; /* Indigo-500 */
+            --secondary-color: #4f46e5; /* Indigo-600 */
+            --background-light: #f9fafb;
+            --card-background: #ffffff;
+            --text-color: #1f2937;
+            --placeholder-color: #9ca3af;
+            --border-color: #e5e7eb;
+            --result-bg: #eef2ff; /* Indigo-100 */
+            --result-text: #4338ca; /* Indigo-700 */
+            --profit-text: #16a34a; /* Green-600 */
+            --loss-text: #dc2626; /* Red-600 */
+            --disclaimer-color: #6b7280;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 4rem 1rem;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            letter-spacing: -0.05em;
+            animation: fade-in 1s ease-out;
+        }
+        .header p {
+            font-size: 1rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+        .calculator-card {
+            background-color: var(--card-background);
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .calculator-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        .input-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.75rem;
+        }
+        .input-field {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--background-light);
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        .btn-calculate {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            color: white;
+            background-color: var(--primary-color);
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-top: auto;
+        }
+        .btn-calculate:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        .btn-add-row {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            background-color: #d1d5db;
+            color: #374151;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn-add-row:hover {
+            background-color: #9ca3af;
+        }
+        .result-display {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            background-color: var(--result-bg);
+            text-align: center;
+            font-weight: 700;
+            color: var(--result-text);
+            border: 1px solid #c7d2fe;
+            font-size: 1.125rem;
+        }
+        .result-display.profit {
+            color: var(--profit-text);
+            background-color: #dcfce7; /* Green-100 */
+            border-color: #bbf7d0; /* Green-200 */
+        }
+        .result-display.loss {
+            color: var(--loss-text);
+            background-color: #fee2e2; /* Red-100 */
+            border-color: #fca5a5; /* Red-200 */
+        }
+        .disclaimer {
+            margin-top: 4rem;
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--disclaimer-color);
+            max-width: 800px;
+            line-height: 1.5;
+        }
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>FinCalc Pro</h1>
+        <p>Powerful financial calculators for stocks and crypto.</p>
+    </header>
+    <main class="container">
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">Debt to Equity Ratio</h2>
+            <div class="input-group">
+                <label for="liabilities" class="input-label">Total Liabilities ($):</label>
+                <input type="number" id="liabilities" class="input-field" placeholder="Enter total liabilities">
+            </div>
+            <div class="input-group">
+                <label for="equity" class="input-label">Total Shareholders' Equity ($):</label>
+                <input type="number" id="equity" class="input-field" placeholder="Enter total shareholders' equity">
+            </div>
+            <button id="calculateBtn-de" class="btn-calculate">Calculate Ratio</button>
+            <div id="result-de" class="result-display">
+                Ratio: 0.00:1
+            </div>
+        </div>
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">Investment Return</h2>
+            <div class="input-group">
+                <label for="initial-investment" class="input-label">Initial Investment ($):</label>
+                <input type="number" id="initial-investment" class="input-field" placeholder="Enter initial investment">
+            </div>
+            <div class="input-group">
+                <label for="annual-rate" class="input-label">Annual Rate of Return (%):</label>
+                <input type="number" id="annual-rate" class="input-field" placeholder="Enter annual rate">
+            </div>
+            <div class="input-group">
+                <label for="years" class="input-label">Number of Years:</label>
+                <input type="number" id="years" class="input-field" placeholder="Enter number of years">
+            </div>
+            <button id="calculateBtn-ir" class="btn-calculate">Calculate Return</button>
+            <div id="result-ir" class="result-display">
+                Future Value: $0.00
+            </div>
+        </div>
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">Crypto Volatility</h2>
+            <div class="input-group">
+                <label for="prices-volatility" class="input-label">Daily Closing Prices (comma-separated):</label>
+                <input type="text" id="prices-volatility" class="input-field" placeholder="e.g., 100, 105, 98, 110, 102">
+            </div>
+            <button id="calculateBtn-vol" class="btn-calculate">Calculate Volatility</button>
+            <div id="result-vol" class="result-display">
+                Annualized Volatility: 0.00%
+            </div>
+        </div>
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">Dollar-Cost Averaging</h2>
+            <div id="dca-inputs" class="flex flex-col gap-4">
+                <div class="flex gap-2">
+                    <input type="number" class="investment-amount input-field" placeholder="Investment Amount ($)">
+                    <input type="number" class="price-per-unit input-field" placeholder="Price per Unit ($)">
+                </div>
+            </div>
+            <button id="addRowBtn-dca" class="btn-add-row mt-4">Add Another Investment</button>
+            <button id="calculateBtn-dca" class="btn-calculate mt-4">Calculate DCA</button>
+            <div id="result-dca" class="result-display">
+                Average Price: $0.00 | Total Units: 0.00
+            </div>
+        </div>
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">Break-Even Price</h2>
+            <div class="input-group">
+                <label for="total-investment" class="input-label">Total Investment ($):</label>
+                <input type="number" id="total-investment" class="input-field" placeholder="Total investment">
+            </div>
+            <div class="input-group">
+                <label for="transaction-fees" class="input-label">Total Transaction Fees ($):</label>
+                <input type="number" id="transaction-fees" class="input-field" placeholder="Total transaction fees">
+            </div>
+            <div class="input-group">
+                <label for="break-even-quantity" class="input-label">Total Quantity of Units:</label>
+                <input type="number" id="break-even-quantity" class="input-field" placeholder="Total quantity">
+            </div>
+            <button id="calculateBtn-be" class="btn-calculate">Calculate Break-Even Price</button>
+            <div id="result-be" class="result-display">
+                Break-Even Price: $0.00
+            </div>
+        </div>
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">Rule of 72</h2>
+            <div class="input-group">
+                <label for="rate-72" class="input-label">Annual Rate of Return (%):</label>
+                <input type="number" id="rate-72" class="input-field" placeholder="Enter annual rate">
+            </div>
+            <button id="calculateBtn-72" class="btn-calculate">Calculate Years to Double</button>
+            <div id="result-72" class="result-display">
+                Years to Double: 0.00
+            </div>
+        </div>
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">CAGR</h2>
+            <div class="input-group">
+                <label for="start-cagr" class="input-label">Starting Value ($):</label>
+                <input type="number" id="start-cagr" class="input-field" placeholder="Enter starting value">
+            </div>
+            <div class="input-group">
+                <label for="end-cagr" class="input-label">Ending Value ($):</label>
+                <input type="number" id="end-cagr" class="input-field" placeholder="Enter ending value">
+            </div>
+            <div class="input-group">
+                <label for="years-cagr" class="input-label">Number of Years:</label>
+                <input type="number" id="years-cagr" class="input-field" placeholder="Enter number of years">
+            </div>
+            <button id="calculateBtn-cagr" class="btn-calculate">Calculate CAGR</button>
+            <div id="result-cagr" class="result-display">
+                CAGR: 0.00%
+            </div>
+        </div>
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">Simple Moving Average</h2>
+            <div class="input-group">
+                <label for="prices-sma" class="input-label">List of Prices (comma-separated):</label>
+                <input type="text" id="prices-sma" class="input-field" placeholder="e.g., 10, 11, 12, 11.5, 13">
+            </div>
+            <div class="input-group">
+                <label for="periods-sma" class="input-label">Number of Periods (N):</label>
+                <input type="number" id="periods-sma" class="input-field" placeholder="e.g., 5">
+            </div>
+            <button id="calculateBtn-sma" class="btn-calculate">Calculate SMA</button>
+            <div id="result-sma" class="result-display">
+                SMA: $0.00
+            </div>
+        </div>
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">P/E Ratio</h2>
+            <div class="input-group">
+                <label for="price-pe" class="input-label">Current Stock Price ($):</label>
+                <input type="number" id="price-pe" class="input-field" placeholder="Enter current price">
+            </div>
+            <div class="input-group">
+                <label for="eps-pe" class="input-label">Earnings per Share ($):</label>
+                <input type="number" id="eps-pe" class="input-field" placeholder="Enter EPS">
+            </div>
+            <button id="calculateBtn-pe" class="btn-calculate">Calculate P/E Ratio</button>
+            <div id="result-pe" class="result-display">
+                P/E Ratio: 0.00
+            </div>
+        </div>
+        <div class="calculator-card">
+            <h2 class="text-xl font-bold mb-4">Staking Returns</h2>
+            <div class="input-group">
+                <label for="crypto-amount-stake" class="input-label">Amount of Crypto to Stake:</label>
+                <input type="number" id="crypto-amount-stake" class="input-field" placeholder="e.g., 100">
+            </div>
+            <div class="input-group">
+                <label for="apy-stake" class="input-label">Annual Percentage Yield (APY %):</label>
+                <input type="number" id="apy-stake" class="input-field" placeholder="e.g., 5.0">
+            </div>
+            <div class="input-group">
+                <label for="period-stake" class="input-label">Staking Period (Days):</label>
+                <input type="number" id="period-stake" class="input-field" placeholder="e.g., 365">
+            </div>
+            <button id="calculateBtn-stake" class="btn-calculate">Calculate Returns</button>
+            <div id="result-stake" class="result-display">
+                Estimated Earnings: 0.00 Coins
+            </div>
+        </div>
+    </main>
+    <div class="disclaimer">
+        <p>Disclaimer: The calculators provided on this page are for informational and educational purposes only. They are not intended as a substitute for professional financial advice. All calculations are based on user-provided inputs and do not account for external factors, taxes, or market fluctuations. You should consult with a qualified financial professional before making any investment decisions.</p>
+    </div>
+    <script>
+        // Debt to Equity Calculator
+        document.getElementById('calculateBtn-de').addEventListener('click', () => {
+            const liabilities = parseFloat(document.getElementById('liabilities').value);
+            const equity = parseFloat(document.getElementById('equity').value);
+            const resultDisplay = document.getElementById('result-de');
+            resultDisplay.classList.remove('profit', 'loss');
+
+            if (isNaN(liabilities) || isNaN(equity) || liabilities < 0 || equity < 0) {
+                resultDisplay.textContent = 'Please enter valid non-negative numbers.';
+                return;
+            }
+            if (equity === 0) {
+                resultDisplay.textContent = 'Ratio: Undefined (Equity is zero)';
+                return;
+            }
+
+            const ratio = liabilities / equity;
+            resultDisplay.textContent = `Ratio: ${ratio.toFixed(2)}:1`;
+        });
+
+        // Investment Return Calculator
+        document.getElementById('calculateBtn-ir').addEventListener('click', () => {
+            const initialInvestment = parseFloat(document.getElementById('initial-investment').value);
+            const annualRate = parseFloat(document.getElementById('annual-rate').value) / 100;
+            const years = parseFloat(document.getElementById('years').value);
+            const resultDisplay = document.getElementById('result-ir');
+            resultDisplay.classList.remove('profit', 'loss');
+
+            if (isNaN(initialInvestment) || isNaN(annualRate) || isNaN(years) || initialInvestment <= 0 || years <= 0) {
+                resultDisplay.textContent = 'Please enter valid positive numbers.';
+                return;
+            }
+
+            const futureValue = initialInvestment * Math.pow((1 + annualRate), years);
+            const totalProfit = futureValue - initialInvestment;
+            resultDisplay.textContent = `Future Value: $${futureValue.toFixed(2)} | Total Profit: $${totalProfit.toFixed(2)}`;
+        });
+
+        // Crypto Volatility Calculator
+        document.getElementById('calculateBtn-vol').addEventListener('click', () => {
+            const pricesStr = document.getElementById('prices-volatility').value;
+            const resultDisplay = document.getElementById('result-vol');
+            resultDisplay.classList.remove('profit', 'loss');
+
+            const prices = pricesStr.split(',').map(price => parseFloat(price.trim()));
+            const validPrices = prices.filter(price => !isNaN(price) && price > 0);
+
+            if (validPrices.length < 2) {
+                resultDisplay.textContent = 'Please enter at least two valid positive prices.';
+                return;
+            }
+
+            const dailyReturns = [];
+            for (let i = 1; i < validPrices.length; i++) {
+                const dailyReturn = (validPrices[i] - validPrices[i-1]) / validPrices[i-1];
+                dailyReturns.push(dailyReturn);
+            }
+
+            // Calculate mean of daily returns
+            const mean = dailyReturns.reduce((sum, r) => sum + r, 0) / dailyReturns.length;
+
+            // Calculate variance
+            const variance = dailyReturns.reduce((sum, r) => sum + Math.pow(r - mean, 2), 0) / dailyReturns.length;
+
+            // Calculate standard deviation (daily volatility)
+            const dailyStdDev = Math.sqrt(variance);
+
+            // Annualize volatility
+            const annualizedVolatility = dailyStdDev * Math.sqrt(365);
+            
+            resultDisplay.textContent = `Annualized Volatility: ${(annualizedVolatility * 100).toFixed(2)}%`;
+        });
+
+        // Dollar-Cost Averaging Calculator
+        document.getElementById('addRowBtn-dca').addEventListener('click', () => {
+            const dcaInputs = document.getElementById('dca-inputs');
+            const newRow = document.createElement('div');
+            newRow.className = 'flex gap-2';
+            newRow.innerHTML = `
+                <input type="number" class="investment-amount input-field" placeholder="Investment Amount ($)">
+                <input type="number" class="price-per-unit input-field" placeholder="Price per Unit ($)">
+            `;
+            dcaInputs.appendChild(newRow);
+        });
+
+        document.getElementById('calculateBtn-dca').addEventListener('click', () => {
+            const investmentAmounts = document.querySelectorAll('.investment-amount');
+            const prices = document.querySelectorAll('.price-per-unit');
+            const resultDisplay = document.getElementById('result-dca');
+            resultDisplay.classList.remove('profit', 'loss');
+
+            let totalInvested = 0;
+            let totalUnits = 0;
+            let hasInvalidInput = false;
+
+            for (let i = 0; i < investmentAmounts.length; i++) {
+                const amount = parseFloat(investmentAmounts[i].value);
+                const price = parseFloat(prices[i].value);
+
+                if (isNaN(amount) || isNaN(price) || amount <= 0 || price <= 0) {
+                    hasInvalidInput = true;
+           
